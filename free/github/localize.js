@@ -2,6 +2,8 @@
 // page-specific lexicon and DOM exceptions (see COPYING and SOURCE.md).
 (() => {
   'use strict';
+  if (globalThis.__gebLocalizeInitialized) return;
+  globalThis.__gebLocalizeInitialized = true;
 
   const locale = I18N['zh-CN'];
   const config = I18N.conf;
@@ -20,7 +22,10 @@
   const menuSelector = reactiveMenus.join(',');
   const protectedRegions = [
     '[data-geb-owned]', 'head', 'textarea', 'input', '[contenteditable]:not([contenteditable="false"])',
-    '.markdown-body', 'article', '[itemprop="about"]', '[data-testid="repository-description"]',
+    '.markdown-body', 'article.markdown-body', 'article',
+    '[data-testid="readme-content"]', '[data-testid="repos-overview-readme"]', '[data-testid="markdown-body"]',
+    '[data-testid="issue-body"]', '[data-testid="comment-body"]', '[data-testid="discussion-body"]', '[data-testid="release-body"]',
+    '[itemprop="about"]', '[data-testid="repository-description"]',
     '.BorderGrid-cell .f4', '.js-comment-body', '#wiki-body', 'pre', 'code', 'kbd', 'samp',
     '.monaco-editor', '.cm-editor', '.blob-code', '.react-code-text',
     '[data-testid="issue-title"]', '[class*="IssueHeader"] [class*="markdown-title"]',
@@ -194,8 +199,18 @@
       page = null;
     }
   }
-  for (const event of ['turbo:render', 'turbo:load', 'popstate', 'pageshow']) {
-    window.addEventListener(event, () => queue(document.body));
+  const onNav = () => queue(document.body);
+  for (const event of ['popstate', 'pageshow', 'hashchange']) {
+    window.addEventListener(event, onNav);
+  }
+  for (const event of ['turbo:render', 'turbo:load', 'turbo:frame-load', 'soft-nav:end', 'pjax:end']) {
+    document.addEventListener(event, onNav);
+  }
+  if (globalThis.navigation?.addEventListener) {
+    globalThis.navigation.addEventListener('navigatesuccess', onNav);
+  }
+  if (typeof globalThis.__gebLocalizeTestHook === 'function') {
+    globalThis.__gebLocalizeTestHook({ protectedRegions, pageType });
   }
   let preferenceChanged = false;
   chrome.storage.onChanged.addListener((changes, area) => {

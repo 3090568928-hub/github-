@@ -4,9 +4,27 @@
     githubAuto: true, autoSites: [], localizeGithub: true, targetLanguage: 'zh-CN',
     selectionTools: true, hoverTranslate: true, inputTranslate: true, videoCaptions: true
   };
+  async function sendTranslateMessage(texts, target) {
+    const payload = {type: 'translate', texts, target};
+    try {
+      return await chrome.runtime.sendMessage(payload);
+    } catch (error) {
+      const msg = String(error?.message || '');
+      if (/receiving end does not exist|message port closed/i.test(msg)) {
+        await new Promise(resolve => setTimeout(resolve, 120));
+        return chrome.runtime.sendMessage(payload);
+      }
+      throw error;
+    }
+  }
   async function request(texts, target) {
-    const reply = await chrome.runtime.sendMessage({type: 'translate', texts, target});
-    if (!reply || reply.error) throw new Error(reply?.error || '翻译服务暂时未响应');
+    let reply;
+    try {
+      reply = await sendTranslateMessage(texts, target);
+    } catch {
+      throw new Error('翻译服务暂时未响应，请稍后重试');
+    }
+    if (!reply || reply.error) throw new Error(reply?.error || '翻译服务暂时未响应，请稍后重试');
     if (!Array.isArray(reply.translations) || reply.translations.length !== texts.length ||
         reply.translations.some(t => typeof t !== 'string' || !t.trim())) throw new Error('翻译服务返回了不完整的结果');
     return reply.translations;

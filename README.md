@@ -4,7 +4,14 @@
 
 ## 免费版
 
-[下载免费版 ZIP](https://github.com/3090568928-hub/github-/releases/download/free-v1.0.0/github-translate-free-1.0.0.zip) · [免费版源码](free/) · [许可与上游组件](free/SOURCE.md)
+[下载免费版 ZIP（v1.1.0）](https://github.com/3090568928-hub/github-/releases/download/free-v1.1.0/github-translate-free-1.1.0.zip) · [免费版源码](free/) · [许可与上游组件](free/SOURCE.md)
+
+### v1.1.0 升级亮点
+
+- **GitHub 新版 React / Turbo SPA 兼容加固**：扩展正文选择器覆盖 `.markdown-body`、`article.markdown-body`、`[data-testid="readme-content"]`、`[data-testid="repos-overview-readme"]`、`[data-testid="issue-body"]`、`[data-testid="comment-body"]`、`[data-testid="discussion-body"]`、`[data-testid="release-body"]`；同时保护代码区与译文节点，防止切 Tab（Code ↔ Issues ↔ PR ↔ Releases）后漏翻译、重复插入译文或监听泄漏。
+- **SPA 导航与生命周期管理**：统一监听 `turbo:load`、`turbo:render`、`turbo:frame-load`、`soft-nav:end`、`pjax:end`、`popstate`、`hashchange`、`pageshow`、`navigatesuccess` 与 History API 切换，并带防重入守卫与清理机制。
+- **免费翻译三端点容灾加固**：保持零登录、零 API Key，请求内置 `AbortController` 超时、瞬态错误轻量重试与 `edge.microsoft.com` → `translate_a/t` → `translate_a/single` 自动降级；`free/common.js` 增加 MV3 Service Worker 唤醒瞬态消息重试，异常时优雅降级不刷屏报错。
+- **自动化校验与 CI 模板**：新增零外部依赖的 `tests/verify-free.mjs`（全量 `node --check`、MV3 manifest/依赖锁校验、SPA/容灾单元测试与打包 ZIP 完整性审计）和开箱即用的 GitHub Actions 流水线模板 `docs/ci-and-release.yml.example`（需用含 `workflow` 权限的 Token 或在 GitHub 网页端将其移至 `.github/workflows/ci-and-release.yml` 后启用）。
 
 推荐使用当前版本的 Edge 或 Chrome，已在 Edge 157 实测。将 ZIP 解压，在扩展管理页打开「开发人员模式」，选择「加载解压缩的扩展」，选中包含 manifest.json 的目录。工具栏中的名称为「github中英实时翻译」，详情页的版本名标有「免费版」。已打开的网页需要刷新一次。
 
@@ -15,12 +22,16 @@
 
 免费版无需注册、登录、订阅或填写 API 密钥。GitHub 菜单和图片识别可离线使用；需要翻译的文字会发送给微软的免费网页翻译服务，遇到故障时回退至谷歌。外部服务限流或断网时，面板会提示重试。免费版不包含沉浸式翻译的账号、会员、付费 AI、云端图片重绘或付费 PDF 程序。
 
-### 从源码构建免费版
+### 从源码构建与校验免费版
 
 安装 Node.js 22 或以上版本，并确保系统可运行 tar。在仓库根目录执行：
 
 ```powershell
-node build-free.mjs --out ../github-translate-free --zip ../github-translate-free-1.0.0.zip
+# 运行全量语法检查、manifest 校验、单元测试与 ZIP 完整性审计
+node tests/verify-free.mjs
+
+# 构建免费版扩展目录与发布 ZIP
+node build-free.mjs --out ../github-translate-free --zip ../github-translate-free-1.1.0.zip
 ```
 
 首次构建从锁定的公开上游下载并校验依赖，后续复用本机缓存。运行扩展时无需下载可执行代码。输出目录和 ZIP 文件名应为新路径。
