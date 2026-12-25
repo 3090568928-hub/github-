@@ -11,7 +11,7 @@
 - **GitHub 新版 React / Turbo SPA 兼容加固**：扩展正文选择器覆盖 `.markdown-body`、`article.markdown-body`、`[data-testid="readme-content"]`、`[data-testid="repos-overview-readme"]`、`[data-testid="issue-body"]`、`[data-testid="comment-body"]`、`[data-testid="discussion-body"]`、`[data-testid="release-body"]`；同时保护代码区与译文节点，防止切 Tab（Code ↔ Issues ↔ PR ↔ Releases）后漏翻译、重复插入译文或监听泄漏。
 - **SPA 导航与生命周期管理**：统一监听 `turbo:load`、`turbo:render`、`turbo:frame-load`、`soft-nav:end`、`pjax:end`、`popstate`、`hashchange`、`pageshow`、`navigatesuccess` 与 History API 切换，并带防重入守卫与清理机制。
 - **免费翻译三端点容灾加固**：保持零登录、零 API Key，请求内置 `AbortController` 超时、瞬态错误轻量重试与 `edge.microsoft.com` → `translate_a/t` → `translate_a/single` 自动降级；`free/common.js` 增加 MV3 Service Worker 唤醒瞬态消息重试，异常时优雅降级不刷屏报错。
-- **自动化校验与 CI 模板**：新增零外部依赖的 `tests/verify-free.mjs`（全量 `node --check`、MV3 manifest/依赖锁校验、SPA/容灾单元测试与打包 ZIP 完整性审计）和开箱即用的 GitHub Actions 流水线模板 `docs/ci-and-release.yml.example`（需用含 `workflow` 权限的 Token 或在 GitHub 网页端将其移至 `.github/workflows/ci-and-release.yml` 后启用）。
+- **自动化校验与 CI/发版流水线**：新增零外部依赖的 `tests/verify-free.mjs`（全量 `node --check`、MV3 manifest/依赖锁校验、SPA/容灾单元测试与打包 ZIP 完整性审计）和已启用的 GitHub Actions 流水线 `.github/workflows/ci-and-release.yml`（推送与 PR 自动校验构建，推送 `free-v*` 标签自动发布 Release）。
 
 推荐使用当前版本的 Edge 或 Chrome，已在 Edge 157 实测。将 ZIP 解压，在扩展管理页打开「开发人员模式」，选择「加载解压缩的扩展」，选中包含 manifest.json 的目录。工具栏中的名称为「github中英实时翻译」，详情页的版本名标有「免费版」。已打开的网页需要刷新一次。
 
